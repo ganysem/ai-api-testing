@@ -21,11 +21,11 @@ const get = (path) => fetch(JIRA_BASE_URL + path, { headers, signal: AbortSignal
 const me = await get('/rest/api/3/myself');
 const user = me.ok ? await me.json() : null;
 if (!user?.accountId) fail(`Вхід у Jira не вдався (HTTP ${me.status}). Перевірте JIRA_EMAIL і JIRA_API_TOKEN.`);
-console.log(`Вхід у Jira: ${user.displayName}`);
+console.log('Вхід у Jira успішний.');
 
 const params = new URLSearchParams({ jql: JIRA_JQL, fields: 'status', maxResults: '100' });
 const response = await get(`/rest/api/3/search/jql?${params}`);
-if (!response.ok) fail(`Пошук у Jira не вдався (HTTP ${response.status}): ${(await response.text()).slice(0, 300)}`);
+if (!response.ok) fail(`Пошук у Jira не вдався (HTTP ${response.status}).`);
 
 const { issues } = await response.json();
 const verdict = issues.length ? 'Регресія запускається.' : 'Регресію пропущено.';
