@@ -1,16 +1,20 @@
 # ai-api-testing
 
-Автоматична API-регресія для [Swagger Petstore](https://petstore3.swagger.io/): Postman-колекція, яку запускає Newman.
+Автоматична API-регресія для публічного [Swagger Petstore](https://petstore3.swagger.io/): Postman-колекція, яку запускає Newman.
 
 ## Сценарій
 
-Create → Get → Update → Get → Delete → Verify deletion. Кожен прогін створює власного pet з унікальним id і наприкінці видаляє його.
+Create pet → Get → Update → Get → Delete → Verify deletion.
+
+Кожен прогін створює власного pet з унікальним id і наприкінці видаляє його. Тести перевіряють статус за документацією, схему відповіді та узгодженість даних.
 
 ## Локальний запуск
+
+Потрібен Node.js 20 або новіший.
 
 ```bash
 npm ci
 npm test
 ```
 
-HTML-звіт з'явиться у `report/index.html`. Колекцію `postman/petstore-crud.postman_collection.json` також можна імпортувати в Postman.
+Результати: `results/newman.json` і HTML-звіт `reports/index.html`. Колекцію `collections/petstore-collection.json` також можна імпортувати в Postman.

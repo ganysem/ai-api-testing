@@ -4,7 +4,7 @@
   "private": true,
   "description": "Automated API regression for Swagger Petstore (Postman + Newman)",
   "scripts": {
-    "test": "newman run postman/petstore-crud.postman_collection.json --timeout-request 30000 -r cli,json,htmlextra --reporter-json-export report/result.json --reporter-htmlextra-export report/index.html --reporter-htmlextra-title \"Petstore API Regression\" --reporter-htmlextra-browserTitle \"Petstore API Regression\""
+    "test": "newman run collections/petstore-collection.json --timeout-request 30000 -r cli,json,htmlextra --reporter-json-export results/newman.json --reporter-htmlextra-export reports/index.html"
   },
   "devDependencies": {
     "newman": "6.2.3",
