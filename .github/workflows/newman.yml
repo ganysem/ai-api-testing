@@ -6,13 +6,42 @@ on:
     paths:
       - "collections/**"
       - ".github/workflows/newman.yml"
+  schedule:
+    - cron: "0 7 * * 1" # щопонеділка о 07:00 UTC
   workflow_dispatch:
+    inputs:
+      jira_gate:
+        description: "Запустити регресію лише за наявності тікетів у Jira"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  jira-gate:
+    if: ${{ github.event_name == 'schedule' || inputs.jira_gate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      count: ${{ steps.search.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: search
+        run: node scripts/jira-gate.mjs
+        env:
+          JIRA_BASE_URL: https://gannycya.atlassian.net
+          JIRA_JQL: project = SCRUM AND labels = "api-testing" AND status = "Ready for test" ORDER BY key
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+
   newman:
+    needs: jira-gate
+    # push і звичайний ручний запуск: gate пропущено, регресія йде завжди.
+    # З gate: лише якщо він успішний і знайшов тікети.
+    if: >-
+      ${{ !cancelled() && (needs.jira-gate.result == 'skipped' ||
+      (needs.jira-gate.result == 'success' && needs.jira-gate.outputs.count != '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
