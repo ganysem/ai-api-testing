@@ -1,0 +1,44 @@
+name: API regression (Newman)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "collections/**"
+      - ".github/workflows/newman.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Newman 6
+        run: npm ci
+
+      - name: Run collection
+        run: >
+          npx newman run collections/petstore-collection.json
+          --timeout-request 30000
+          -r cli,json
+          --reporter-json-export results/newman.json
+
+      - name: Summary
+        if: ${{ !cancelled() && hashFiles('results/newman.json') != '' }}
+        run: node scripts/newman-summary.mjs
+
+      - name: Upload JSON report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: newman-json
+          path: results/newman.json
